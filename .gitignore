@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment variables — never commit secrets
+.env
+backend/.env
+
+# Build output
+dist/
+
+# Database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Prisma migrations
+backend/prisma/migrations/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Claude Code config
+.claude/
