@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         String   @default("CLIENT")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  appointments Appointment[]
+
+  @@map("users")
+}
+
+model Barber {
+  id        String   @id @default(cuid())
+  name      String
+  avatarUrl String?
+  bio       String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  appointments     Appointment[]
+  barberSchedules  BarberSchedule[]
+
+  @@map("barbers")
+}
+
+model BarberSchedule {
+  id         String  @id @default(cuid())
+  barberId   String
+  dayOfWeek  Int
+  startTime  String
+  endTime    String
+  isWorking  Boolean @default(true)
+
+  barber Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
+
+  @@unique([barberId, dayOfWeek])
+  @@map("barber_schedules")
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  key             String   @unique
+  name            String
+  description     String?
+  durationMinutes Int
+  price           Float
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("services")
+}
+
+model Appointment {
+  id          String    @id @default(cuid())
+  userId      String?
+  guestName   String?
+  guestPhone  String?
+  barberId    String
+  service     String
+  startsAt    DateTime
+  endsAt      DateTime
+  status      String    @default("PENDING")
+  notes       String?
+  cancelledBy String?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user   User?   @relation(fields: [userId], references: [id])
+  barber Barber  @relation(fields: [barberId], references: [id])
+
+  @@index([barberId, startsAt])
+  @@index([userId, startsAt])
+  @@index([guestPhone, startsAt])
+  @@index([startsAt])
+  @@map("appointments")
+}
